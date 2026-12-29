@@ -175,7 +175,11 @@ def main():
     parser.add_argument("--index", help="URI path to the ElasticSearch index (default: %(default)s)", default="/annotations/")
     args = parser.parse_args()
     indexer = Indexer(args)
-    indexer.run()
+    try:
+        indexer.run()
+    except requests.exceptions.JSONDecodeError as exc:
+        indexer.LOGGER.error("Invalid JSON response at line %d column %d", exc.lineno, exc.colno)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":
